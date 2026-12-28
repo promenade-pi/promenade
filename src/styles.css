@@ -369,6 +369,11 @@ button {
 }
 button:hover:not(:disabled) { background: var(--bg-sunken); }
 button:disabled { opacity: .5; cursor: default; }
+/* React Flow's own styles are in a cascade layer, so the plain `button` rule
+   above beats them; its control buttons need their shape restated here. */
+.react-flow__controls-button { padding: 4px; border: none; border-bottom: 1px solid var(--border); }
+.react-flow__controls-button:last-child { border-bottom: none; }
+.react-flow { --xy-background-color: transparent; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 /* The generic hover rule above is more specific than `button.primary`, so it
    would repaint a primary button light gray while its text stays white — the

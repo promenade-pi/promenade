@@ -200,7 +200,7 @@ function DfgFlow({ artifact, panelId, params, onParamChange }: {
   const firstFit = useRef(true);
   useEffect(() => {
     if (!nodes.length) return;
-    const frame = requestAnimationFrame(() => { fitView({ padding: .18, duration: firstFit.current ? 0 : 220 }); firstFit.current = false; });
+    const frame = requestAnimationFrame(() => { fitView({ padding: '7.6%', duration: firstFit.current ? 0 : 220 }); firstFit.current = false; });
     return () => cancelAnimationFrame(frame);
   }, [fitView, nodes]);
 
@@ -208,7 +208,7 @@ function DfgFlow({ artifact, panelId, params, onParamChange }: {
   const stats = data.stats ?? {};
   return <div className="dfg-flow-view"><ReactFlow
     nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
-    nodeOrigin={[0, 0]} nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false}
+    nodeOrigin={[0, 0]} nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false} elevateEdgesOnSelect={false}
     onNodeClick={(_, node) => {
       const name = (node.data as DfgData).label;
       const selected = selection.items.some((item) => item.kind === 'activity' && item.id === name);

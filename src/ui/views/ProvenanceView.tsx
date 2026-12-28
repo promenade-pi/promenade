@@ -81,7 +81,7 @@ const nodeTypes = { artifact: ArtifactNode, execution: ExecutionNode };
 function FitView({ nodeCount }: { nodeCount: number }) {
   const { fitView } = useReactFlow();
   useEffect(() => {
-    const frame = requestAnimationFrame(() => fitView({ padding: 0.18, duration: 250, maxZoom: 1.25 }));
+    const frame = requestAnimationFrame(() => fitView({ padding: '7.6%', duration: 250, maxZoom: 1.25 }));
     return () => cancelAnimationFrame(frame);
   }, [fitView, nodeCount]);
   return null;
@@ -228,8 +228,8 @@ function ProvenanceFlow({ artifact, graph }: { artifact: Artifact; graph: Proven
       <div className="prov-flow-stats"><span>{layout.artifactCount} artifacts</span><span>{layout.executionCount} executions</span><span>Drag to explore · click an artifact to select it</span></div>
       <ReactFlow
         nodes={nodes} edges={layout.edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange}
-        fitView fitViewOptions={{ padding: 0.18, maxZoom: 1.25 }} minZoom={0.15} maxZoom={2}
-        nodesDraggable panOnDrag selectionOnDrag={false} elementsSelectable
+        fitView fitViewOptions={{ padding: '7.6%', maxZoom: 1.25 }} minZoom={0.15} maxZoom={2}
+        nodesDraggable panOnDrag selectionOnDrag={false} elementsSelectable elevateEdgesOnSelect={false}
         onNodeClick={(_event, node) => { const data = node.data as Partial<ArtifactData>; if (data.artifact) artifactFocus.request(data.artifact.id); }}
         proOptions={{ hideAttribution: true }}
       >
