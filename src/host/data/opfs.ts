@@ -23,6 +23,7 @@
  */
 
 import type { ProvenanceGraph } from '../artifact/types';
+import { repairArtifact, toJson } from './catalogJson.ts';
 
 export const DIR_ARTIFACTS = 'artifacts';
 export const DIR_STAGING = 'staging';
@@ -433,7 +434,7 @@ export async function writeArtifactSidecar(
   const d = await artifactDir(artifact.id, true, workspaceId);
   const h = await d.getFileHandle(ARTIFACT_SIDECAR, { create: true });
   const w = await h.createWritable();
-  await w.write(new TextEncoder().encode(JSON.stringify(payload)));
+  await w.write(new TextEncoder().encode(toJson(payload)));
   await w.close();
 }
 
@@ -444,7 +445,9 @@ export async function readArtifactSidecar(
     const d = await artifactDir(id, false, workspaceId);
     const text = await (await (await d.getFileHandle(ARTIFACT_SIDECAR)).getFile()).text();
     const parsed = JSON.parse(text) as ArtifactSidecar;
-    return parsed?.artifact?.id ? parsed : null;
+    if (!parsed?.artifact?.id) return null;
+    repairArtifact(parsed.artifact);
+    return parsed;
   } catch { return null; }
 }
 
@@ -478,6 +481,7 @@ export async function readCatalog(workspaceId?: string): Promise<ProvenanceGraph
     const h = await (await workspaceRoot(workspaceId)).getFileHandle(name);
     const text = await (await h.getFile()).text();
     const parsed = JSON.parse(text);
+    for (const a of Object.values(parsed.artifacts ?? {})) repairArtifact(a as any);
     return { artifacts: parsed.artifacts ?? {}, executions: parsed.executions ?? {} };
   };
   try {
@@ -520,7 +524,7 @@ export function writeCatalog(g: ProvenanceGraph, workspaceId?: string): Promise<
 
 async function writeCatalogNow(g: ProvenanceGraph, workspaceId?: string): Promise<void> {
   const r = await workspaceRoot(workspaceId);
-  const data = new TextEncoder().encode(JSON.stringify(g, null, 2));
+  const data = new TextEncoder().encode(toJson(g, 2));
   // Preserve the complete old document before replacing it. The catalog is
   // small metadata, so this costs little and is much safer than eagerly
   // pruning the only copy of a source log when a browser kills a write.
@@ -585,7 +589,7 @@ async function refreshSidecars(
     (a.producedBy && g.executions[a.producedBy] ? [g.executions[a.producedBy]] : []);
   for (const a of Object.values(g.artifacts)) {
     const previous = before?.artifacts[a.id];
-    if (previous && JSON.stringify(previous) === JSON.stringify(a)) continue;
+    if (previous && toJson(previous) === toJson(a)) continue;
     try { await writeArtifactSidecar(a, executionsFor(a), workspaceId); }
     catch { /* insurance, never an obstacle */ }
   }

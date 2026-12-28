@@ -7,6 +7,7 @@
  * convention.
  */
 import * as arrow from 'apache-arrow';
+import { toJson } from '../host/data/catalogJson';
 import { bootDuckDB, duckdb, type DuckHandle } from '../host/data/duck';
 import { ingestXES } from '../ingest/xes';
 import { encodeXes, encodeXesCsv, type XesLog } from '../ingest/xes-formats';
@@ -1155,7 +1156,7 @@ const HANDLERS: Record<string, (a: any) => Promise<unknown>> = {
    */
   async materializeArtifactJson({ artifactId, value }: { artifactId: string; value: unknown }) {
     if (!artifactId) throw new Error('materializeArtifactJson requires an artifact id');
-    const encoded = new TextEncoder().encode(JSON.stringify(value));
+    const encoded = new TextEncoder().encode(toJson(value));
     const dir = await artifactDir(artifactId);
     const file = await dir.getFileHandle('payload.json', { create: true });
     const writable = await file.createWritable();
