@@ -3331,6 +3331,12 @@
           "url": "packages/run.promenade.performance-spectrum-0.1.10.pmplugin",
           "sha256": "87edc4521ff8e4d4fd5eb27c793e04afa1e872daeb03b4c150f5347dca7f65f3",
           "bytes": 13749
+        },
+        {
+          "version": "0.1.11",
+          "url": "packages/run.promenade.performance-spectrum-0.1.11.pmplugin",
+          "sha256": "4bb572e8d402f4011a00b701d9f260859c5cf56d40d58e79bab00a879d653466",
+          "bytes": 14048
         }
       ]
     },
