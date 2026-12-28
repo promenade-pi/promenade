@@ -23,7 +23,7 @@ import { Pagination } from './TraceExplorer';
 const MAX_ATTR_COLUMNS = 12;
 
 interface EventRow {
-  event_idx: number; case_id: string; activity: string | null; ts_ms: number | null;
+  event_idx: number; case_id: string | null; activity: string | null; ts_ms: number | null;
   resource: string | null; lifecycle: string | null; total: number;
 }
 
@@ -152,7 +152,7 @@ export function EventTable({ artifact, panelId }: { artifact: Artifact; panelId:
             const name = r.activity ?? '(null)';
             const selected = selectedActivity === name;
             return <tr key={r.event_idx}>
-              <td className="trace-case-id" title={r.case_id}>{r.case_id}</td>
+              <td className="trace-case-id" title={r.case_id ?? undefined}>{r.case_id ?? '(unnamed)'}</td>
               <td>
                 <button
                   className={`trace-step${selected ? ' selected' : ''}`} title={name}

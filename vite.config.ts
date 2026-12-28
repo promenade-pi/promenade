@@ -6,6 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+/** `rel` resolved inside `root`, or null if it escapes it or is not a file. */
+function fileInside(root: string, rel: string): string | null {
+  const file = path.resolve(root, rel);
+  if (!file.startsWith(path.resolve(root) + path.sep)) return null;
+  return fs.statSync(file, { throwIfNoEntry: false })?.isFile() ? file : null;
+}
+
 /**
  * Dev-only corpus route.
  *
@@ -28,9 +35,8 @@ function devCorpora() {
       server.middlewares.use('/registry', (req: any, res: any) => {
         const REG = path.join(__dirname, 'dev-registry');
         const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\//, '') || 'index.json';
-        if (rel.includes('..')) { res.statusCode = 400; return res.end('bad path'); }
-        const file = path.join(REG, rel);
-        if (!fs.existsSync(file)) { res.statusCode = 404; return res.end('not found'); }
+        const file = fileInside(REG, rel);
+        if (!file) { res.statusCode = 404; return res.end('not found'); }
         res.setHeader('Content-Type',
           rel.endsWith('.json') ? 'application/json' : 'application/octet-stream');
         res.setHeader('Access-Control-Allow-Origin', '*');
@@ -39,7 +45,7 @@ function devCorpora() {
 
       server.middlewares.use('/data', (req: any, res: any) => {
         const name = decodeURIComponent(req.url.replace(/^\//, '').split('?')[0]);
-        const file = ROOTS.map((r) => path.join(r, name)).find((p) => fs.existsSync(p));
+        const file = ROOTS.map((r) => fileInside(r, name)).find((p) => p != null);
         if (!file) { res.statusCode = 404; return res.end('not found'); }
         res.setHeader('Content-Length', fs.statSync(file).size);
         res.setHeader('Content-Type', 'application/octet-stream');

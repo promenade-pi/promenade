@@ -6,10 +6,12 @@ import { tableOf } from './tableName';
 import { colorRegistry } from '../../host/services/colors';
 import { selectionBus, type Selection } from '../../host/services/selection';
 
-interface CaseRow { case_id: string; seq: string[]; length: number; start_ms: number; end_ms: number; total_cases: number; }
+const UNNAMED_CASE = '(unnamed)';
+
+interface CaseRow { trace_idx: number; /** Null when the source trace has no concept:name. */ case_id: string | null; seq: string[]; length: number; start_ms: number; end_ms: number; total_cases: number; }
 interface VariantRow {
   seq: string[]; case_count: number; avg_length: number; avg_duration_ms: number;
-  example_cases: string[]; total_variants: number; total_case_count: number;
+  example_cases: Array<string | null>; total_variants: number; total_case_count: number;
 }
 interface ActivityRow { activity: string; event_count: number; }
 
@@ -106,7 +108,7 @@ export function TraceExplorer({ artifact, panelId, params, onParamChange }: {
   // DuckDB receives only a page. Pagination is data retrieval, not an in-memory slice of every trace.
   const casesSql = `
     WITH case_stats AS (
-      SELECT t.case_id, list(e.activity ORDER BY e.ts, e.event_idx) AS seq, COUNT(*) AS length,
+      SELECT t.trace_idx, t.case_id, list(e.activity ORDER BY e.ts, e.event_idx) AS seq, COUNT(*) AS length,
              epoch_ms(MIN(e.ts)) AS start_ms, epoch_ms(MAX(e.ts)) AS end_ms
       FROM ${traceT} t JOIN ${eventT} e ON e.trace_idx = t.trace_idx
       GROUP BY t.trace_idx, t.case_id
@@ -183,7 +185,7 @@ export function TraceExplorer({ artifact, panelId, params, onParamChange }: {
         </tr></thead><tbody>{sortedVariants.map((variant, index) => {
           const key = variantKey(variant), open = expanded.has(key);
           return <Fragment key={key}><tr className="clickable" onClick={() => toggle(key)}><td className="trace-chevron-col"><span className={`trace-chevron${open ? ' open' : ''}`}>›</span></td><td className="trace-rank">{index + 1}</td><td><ActivityPath seq={variant.seq} panelId={panelId} artifactId={artifact.id} sel={sel} /></td><td className="num">{fmtCount(variant.case_count)}</td><td className="num">{((variant.case_count / (variant.total_case_count || 1)) * 100).toFixed(1)}%</td><td className="num">{Math.round(variant.avg_length)}</td><td className="num">{fmtMs(variant.avg_duration_ms)}</td></tr>
-            {open && <tr className="trace-detail-row"><td /><td /><td colSpan={5}><div className="trace-detail-sequence">{variant.seq.join(' → ')}</div><div className="trace-detail-label">Example cases</div><div className="trace-case-chips">{variant.example_cases.map((id) => <span className="chip" key={id}>{id}</span>)}{variant.case_count > variant.example_cases.length && <span className="chip">+{fmtCount(variant.case_count - variant.example_cases.length)} more</span>}</div></td></tr>}
+            {open && <tr className="trace-detail-row"><td /><td /><td colSpan={5}><div className="trace-detail-sequence">{variant.seq.join(' → ')}</div><div className="trace-detail-label">Example cases</div><div className="trace-case-chips">{variant.example_cases.map((id, i) => <span className="chip" key={i}>{id ?? UNNAMED_CASE}</span>)}{variant.case_count > variant.example_cases.length && <span className="chip">+{fmtCount(variant.case_count - variant.example_cases.length)} more</span>}</div></td></tr>}
           </Fragment>;
         })}</tbody></table></div>
       </main><aside className="trace-legend"><div className="trace-legend-head"><h3>Legend</h3><span>{fmtCount(legend.length)} activities</span></div><input aria-label="Search activities" value={legendFilter} onChange={(event) => setLegendFilter(event.target.value)} placeholder="Search activities…" /><div className="trace-legend-list">{filteredLegend?.map((entry) => {
@@ -197,7 +199,7 @@ export function TraceExplorer({ artifact, panelId, params, onParamChange }: {
       if (casesQ.loading || !cases) return <div>Loading cases…</div>;
       const total = cases[0]?.total_cases ?? 0;
       return <div className="trace-main trace-cases"><div className="trace-toolbar"><span>{total ? `${fmtCount(total)} cases` : 'No cases yet'}</span><label>Sort <select value={caseSort} onChange={(event) => { setCaseSort(event.target.value as CaseSort); setCasePage(0); }}><option value="start_asc">Start time · oldest first</option><option value="start_desc">Start time · newest first</option><option value="duration_desc">Duration · longest first</option><option value="length_desc">Events · most first</option></select></label></div>
-        <div className="trace-table-wrap"><table className="grid trace-table"><thead><tr><th>Case</th><th>Path</th><th className="num">Events</th><th>Start</th><th>End</th><th className="num">Duration</th></tr></thead><tbody>{cases.map((caseRow) => <tr key={caseRow.case_id}><td className="trace-case-id" title={caseRow.case_id}>{caseRow.case_id}</td><td><ActivityPath seq={caseRow.seq} panelId={panelId} artifactId={artifact.id} sel={sel} /></td><td className="num">{fmtCount(caseRow.length)}</td><td>{fmtDate(caseRow.start_ms)}</td><td>{fmtDate(caseRow.end_ms)}</td><td className="num">{fmtMs(caseRow.end_ms - caseRow.start_ms)}</td></tr>)}</tbody></table></div>
+        <div className="trace-table-wrap"><table className="grid trace-table"><thead><tr><th>Case</th><th>Path</th><th className="num">Events</th><th>Start</th><th>End</th><th className="num">Duration</th></tr></thead><tbody>{cases.map((caseRow) => <tr key={String(caseRow.trace_idx)}><td className="trace-case-id" title={caseRow.case_id ?? undefined}>{caseRow.case_id ?? UNNAMED_CASE}</td><td><ActivityPath seq={caseRow.seq} panelId={panelId} artifactId={artifact.id} sel={sel} /></td><td className="num">{fmtCount(caseRow.length)}</td><td>{fmtDate(caseRow.start_ms)}</td><td>{fmtDate(caseRow.end_ms)}</td><td className="num">{fmtMs(caseRow.end_ms - caseRow.start_ms)}</td></tr>)}</tbody></table></div>
         <Pagination page={casePage} pageSize={casePageSize} total={total} onPage={setCasePage} onPageSize={(size) => { setCasePageSize(size); setCasePage(0); }} />
       </div>;
     })()}

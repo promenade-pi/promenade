@@ -56,6 +56,7 @@ export async function ingestXES({ source, conn, prefix, onProgress, log }) {
   let traceIdx = -1;
   let eventIdx = -1;
   let inTrace = false;
+  let traceNamed = false; // has the open trace been written to `traceSink`?
   let inEvent = false;
   let globalScope = null;
 
@@ -94,6 +95,7 @@ export async function ingestXES({ source, conn, prefix, onProgress, log }) {
         case 'trace':
           traceIdx++;
           inTrace = true;
+          traceNamed = false;
           keyPath.length = 0;
           return;
         case 'event':
@@ -125,6 +127,7 @@ export async function ingestXES({ source, conn, prefix, onProgress, log }) {
       } else if (inTrace) {
         if (keyPath.length === 1 && key === 'concept:name') {
           traceSink.push([BigInt(traceIdx), value]);
+          traceNamed = true;
         } else {
           tattrSink.push([BigInt(traceIdx), fullKey, name, value]);
         }
@@ -137,7 +140,15 @@ export async function ingestXES({ source, conn, prefix, onProgress, log }) {
 
     onClose(name) {
       if (name === 'event') { inEvent = false; emitEvent(); return; }
-      if (name === 'trace') { inTrace = false; keyPath.length = 0; return; }
+      if (name === 'trace') {
+        // concept:name is optional in XES. The trace still needs its row:
+        // everything that lists events joins on it, so skipping an unnamed
+        // trace silently hides all of its events.
+        if (!traceNamed) traceSink.push([BigInt(traceIdx), null]);
+        inTrace = false;
+        keyPath.length = 0;
+        return;
+      }
       if (name === 'global') { globalScope = null; return; }
       if (ATTR_TAGS.has(name)) keyPath.pop();
     },

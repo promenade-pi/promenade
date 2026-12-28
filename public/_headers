@@ -1,0 +1,4 @@
+# Filenames under this path contain a content hash, so a changed file is a new
+# URL and browsers never need to revalidate the old one.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

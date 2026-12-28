@@ -81,7 +81,7 @@ export function WelcomeDialog({
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal welcome-dialog" role="dialog" aria-modal="true" aria-label="Welcome to Promenade">
         <div className="welcome-header">
-          <img src="/promenade-welcome-header.png" alt="" className="welcome-header-img" />
+          <img src="/promenade-welcome-header.webp" width={1600} height={499} alt="" className="welcome-header-img" />
           <button className="welcome-close" onClick={onClose} aria-label="Close">×</button>
         </div>
 
