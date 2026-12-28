@@ -6,6 +6,9 @@ import { startTheme } from './ui/theme';
 // our rules below are meant to override; imported first so the cascade's
 // source-order tie-break goes to us, not to dockview's defaults.
 import 'dockview-react/dist/styles/dockview.css';
+// Here rather than in the lazily loaded graph views, where it would arrive
+// after styles.css and win the same tie-break.
+import '@xyflow/react/dist/style.css';
 import './styles.css';
 
 // Caches the Pyodide runtime and its wheels in Cache Storage so a page

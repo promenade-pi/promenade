@@ -8,19 +8,11 @@ import { ActivityTable } from './views/ActivityTable';
 import { EventTable } from './views/EventTable';
 import { AttributeTable } from './views/AttributeTable';
 import { TraceExplorer } from './views/TraceExplorer';
-import { DfgView } from './views/DfgView';
-import { CausalNetView } from './views/CausalNetView';
-import { PetriNetView } from './views/PetriNetView';
-import { AlignmentView } from './views/AlignmentView';
-import { ReplayDiagnosticsView } from './views/ReplayDiagnosticsView';
-import { OcdfgView } from './views/OcdfgView';
-import { OcpnView } from './views/OcpnView';
-import { ObjectInteractionsView } from './views/ObjectInteractionsView';
-import { ScriptEditor } from './views/ScriptEditor';
-import { NotebookView } from './views/NotebookView';
-import { TransformEditor } from './views/TransformEditor';
-import { ProvenanceView } from './views/ProvenanceView';
 import { PluginDetails } from './views/PluginDetails';
+import {
+  AlignmentView, CausalNetView, DfgView, NotebookView, ObjectInteractionsView, OcdfgView, OcpnView,
+  PetriNetView, ProvenanceView, ReplayDiagnosticsView, ScriptEditor, TransformEditor, ViewBoundary,
+} from './lazyViews';
 import { GalleryView } from './views/GalleryView';
 import { layoutForType, type LayoutNode } from '../host/services/layout';
 import { panelFocus, panelFullscreen, type OpenPanel } from '../host/services/panels';
@@ -364,7 +356,7 @@ function PanelHost(props: IDockviewPanelProps<{
   // they get no breadcrumb bar either.
   if (def.standalone && def.component) {
     const S = def.component;
-    return <S {...(viewParams ?? {})} panelId={props.api.id} />;
+    return <ViewBoundary><S {...(viewParams ?? {})} panelId={props.api.id} /></ViewBoundary>;
   }
 
   // A sandboxed standalone view — an authoring surface. Same frame, same
@@ -538,7 +530,7 @@ function PanelHost(props: IDockviewPanelProps<{
   return (
     <div className="panel-shell">
       <Breadcrumbs artifact={artifact} graph={graph} viewLabel={def.label} />
-      <div className="panel-body">{body}</div>
+      <div className="panel-body"><ViewBoundary>{body}</ViewBoundary></div>
     </div>
   );
 }

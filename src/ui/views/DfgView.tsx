@@ -4,7 +4,6 @@ import {
   ReactFlow, ReactFlowProvider, Handle, useReactFlow,
   type Edge, type EdgeProps, type Node, type NodeProps,
 } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
 import ELK from 'elkjs/lib/elk-api.js';
 // eslint-disable-next-line import/no-unresolved -- Vite worker import
 import ElkWorker from 'elkjs/lib/elk-worker.min.js?worker';

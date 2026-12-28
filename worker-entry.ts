@@ -47,6 +47,14 @@ export default {
       return new Response(object.body, { headers });
     }
 
-    return env.ASSETS.fetch(request);
+    // Only requests with no matching asset get this far. `public/_headers`
+    // marks everything under /assets/ immutable, and that rule applies to a 404
+    // too: without this, a browser asking for a chunk while a deploy is still
+    // propagating would remember "not found" for a year.
+    const res = await env.ASSETS.fetch(request);
+    if (res.status !== 404) return res;
+    const headers = new Headers(res.headers);
+    headers.set('Cache-Control', 'no-store');
+    return new Response(res.body, { status: 404, headers });
   },
 };

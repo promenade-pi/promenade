@@ -33,6 +33,7 @@ import { SidePanel } from './ui/SidePanel';
 import { PluginsDialog } from './ui/PluginsDialog';
 import { usePluginUpdates } from './host/plugins/useUpdates';
 import { Inspector } from './ui/Inspector';
+import { preloadViews } from './ui/lazyViews';
 import { Workspace, type OpenTab, type ActivePanel } from './ui/Workspace';
 import { StartScreen } from './ui/StartScreen';
 import { ResetWorkspaceDialog } from './ui/ResetWorkspaceDialog';
@@ -540,6 +541,7 @@ export function App() {
       setQuota(r.quota);
       setBootReport(r.report);
       setBooted(true);
+      preloadViews();
       // The tree's maintenance menu shows the same safe-cleanup candidates as
       // Storage details: OPFS artifact directories no catalog entry owns.
       void dataClient.storageBreakdown().then(({ breakdown }) => {

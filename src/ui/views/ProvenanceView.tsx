@@ -4,7 +4,6 @@ import {
   ReactFlowProvider, useNodesState, useReactFlow,
   type Edge, type Node, type NodeProps,
 } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
 import type { ActionExecution, Artifact, ProvenanceGraph } from '../../host/artifact/types';
 import { artifactTypes, familyColorOf, displayNameOf } from '../../host/artifact/registry';
 import { artifactFocus } from '../../host/services/focus';
