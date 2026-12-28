@@ -22,7 +22,7 @@
     "@duckdb/duckdb-wasm": "^1.33.1-dev57.0",
     "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "@xyflow/react": "^13.1.0",
-    "apache-arrow": "^17.0.0",
+    "apache-arrow": "^21.2.0",
     "codemirror": "^6.0.2",
     "dockview": "^8.1.0",
     "dockview-react": "^8.1.0",
@@ -41,5 +41,10 @@
     "typescript": "^7.0.2",
     "vite": "^8.2.1",
     "wrangler": "^4.129.0"
+  },
+  "overrides": {
+    "@duckdb/duckdb-wasm": {
+      "apache-arrow": "$apache-arrow"
+    }
   }
 }
