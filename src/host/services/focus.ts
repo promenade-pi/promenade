@@ -20,7 +20,7 @@ class ArtifactFocus {
 
   subscribe(fn: (id: ArtifactId) => void) {
     this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
+    return () => { this.listeners.delete(fn); };
   }
 }
 

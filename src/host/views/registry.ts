@@ -253,7 +253,7 @@ class ViewRegistry {
 
   subscribe(fn: () => void) {
     this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
+    return () => { this.listeners.delete(fn); };
   }
   private emit() { for (const l of this.listeners) l(); }
 }

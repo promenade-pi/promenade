@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "typecheck": "tsc && tsc -p tsconfig.worker.json",
+    "build": "npm run typecheck && vite build",
     "test": "node --test",
     "registry": "node dev-registry/build-index.mjs",
     "registry:check": "node dev-registry/build-index.mjs --check",
@@ -33,6 +34,7 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",

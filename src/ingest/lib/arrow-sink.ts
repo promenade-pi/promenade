@@ -1,5 +1,12 @@
 import * as arrow from 'apache-arrow';
 
+/** The one connection method the sink needs. */
+interface ArrowTarget {
+  insertArrowFromIPCStream(ipc: Uint8Array, options: { name: string; create: boolean }): Promise<unknown>;
+}
+
+type SinkColumn = [name: string, type: arrow.DataType];
+
 /**
  * Column-batch accumulator that flushes into DuckDB as Arrow IPC.
  *
@@ -8,12 +15,25 @@ import * as arrow from 'apache-arrow';
  * DuckDB, and dropped. Nothing proportional to the log size is ever resident.
  */
 export class ArrowSink {
+  declare conn: ArrowTarget;
+  declare name: string;
+  declare schema: SinkColumn[];
+  declare batchSize: number;
+  declare cols: any[][];
+  declare n: number;
+  declare total: number;
+  declare created: boolean;
+  declare flushes: number;
+  declare encodeMs?: number;
+  declare ipcBytes?: number;
+  declare insertMs?: number;
+
   /**
    * @param conn  duckdb AsyncDuckDBConnection
    * @param name  target table name
-   * @param schema array of [columnName, arrowType, jsType]
+   * @param schema array of [columnName, arrowType]
    */
-  constructor(conn, name, schema, batchSize = 200_000) {
+  constructor(conn: ArrowTarget, name: string, schema: SinkColumn[], batchSize = 200_000) {
     this.conn = conn;
     this.name = name;
     this.schema = schema;
@@ -25,7 +45,7 @@ export class ArrowSink {
     this.flushes = 0;
   }
 
-  push(values) {
+  push(values: any[]) {
     for (let i = 0; i < values.length; i++) this.cols[i].push(values[i]);
     this.n++;
     this.total++;
@@ -39,7 +59,7 @@ export class ArrowSink {
   async flush() {
     if (this.n === 0) return;
     const tEnc = performance.now();
-    const fields = {};
+    const fields: Record<string, arrow.Vector> = {};
     for (let i = 0; i < this.schema.length; i++) {
       const [col, type] = this.schema[i];
       fields[col] = arrow.vectorFromArray(this.cols[i], type);

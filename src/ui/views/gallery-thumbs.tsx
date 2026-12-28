@@ -18,13 +18,15 @@
  * host XSS, and inside `<img>` it is inert.
  */
 
+import type { ReactElement } from 'react';
+
 /** Okabe-Ito, the same palette the color registry and family colors start from. */
 const OK = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#D55E00'];
 const LINE = 'var(--thumb-line)';
 const FILL = 'var(--thumb-fill)';
 const DIM = 'var(--text-dim)';
 
-type El = JSX.Element;
+type El = ReactElement;
 
 let uid = 0;
 const k = () => `t${uid++}`;

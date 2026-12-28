@@ -781,7 +781,7 @@ const HANDLERS: Record<string, (a: any) => Promise<unknown>> = {
       const artifactsDir = await artifactDir(path.slice(0, slash), true, created.id);
       const fh = await artifactsDir.getFileHandle(path.slice(slash + 1), { create: true });
       const w = await fh.createWritable();
-      await w.write(data);
+      await w.write(data as BufferSource);
       await w.close();
     }
 

@@ -1,5 +1,5 @@
 import type { AgentNotes, ParamSchema, InputSlot, OutputSpec } from '../actions/types';
-import type { ArtifactTypeId } from '../artifact/types';
+import type { ActionId, ArtifactTypeId } from '../artifact/types';
 // Extensioned on purpose: `host/relational/` is written to be importable
 // directly by `node` (see its own header comments), which needs every hop
 // in the chain — including this one — to resolve without a bundler.

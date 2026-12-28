@@ -148,7 +148,7 @@ export async function installPackage(
     }
     const fh = await target.getFileHandle(parts[parts.length - 1], { create: true });
     const w = await fh.createWritable();
-    await w.write(data);
+    await w.write(data as BufferSource);
     await w.close();
   }
 

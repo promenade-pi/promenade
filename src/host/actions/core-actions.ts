@@ -266,7 +266,7 @@ const discoverDfgSql: ActionDef = {
   implemented: true,
   inputs: dfgSqlDef.inputs,
   outputs: dfgSqlDef.outputs,
-  params: dfgSqlDef.params,
+  params: dfgSqlDef.params as ActionDef['params'],
   run: runDiscoverDfgSql,
 };
 
@@ -303,7 +303,7 @@ const discoverObjectInteractions: ActionDef = {
   implemented: true,
   inputs: objectInteractionsDef.inputs,
   outputs: objectInteractionsDef.outputs,
-  params: objectInteractionsDef.params,
+  params: objectInteractionsDef.params as ActionDef['params'],
   run: runDiscoverObjectInteractions,
 };
 

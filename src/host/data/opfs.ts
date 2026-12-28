@@ -556,7 +556,7 @@ async function writeCatalogNow(g: ProvenanceGraph, workspaceId?: string): Promis
   const h = await r.getFileHandle(CATALOG, { create: true });
   // Sync access handles are worker-only; createWritable keeps this callable
   // from the main thread too, and the catalog is small.
-  if ('createSyncAccessHandle' in h && typeof self.importScripts === 'function') {
+  if ('createSyncAccessHandle' in h && typeof (self as any).importScripts === 'function') {
     const sah = await (h as any).createSyncAccessHandle();
     sah.truncate(0); sah.write(data, { at: 0 }); sah.flush(); sah.close();
   } else {

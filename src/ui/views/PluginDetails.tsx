@@ -135,7 +135,7 @@ export function PluginDetails({ pluginId, registry, onInstalled, installed }: {
         if (!MIME[ext]) continue;
         try {
           const bytes = await source.read(f);
-          const url = URL.createObjectURL(new Blob([bytes], { type: MIME[ext] }));
+          const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: MIME[ext] }));
           urls.push(url);
           map[f] = url;
         } catch {}

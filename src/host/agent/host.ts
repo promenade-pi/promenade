@@ -27,5 +27,5 @@ export function agentHost(): AgentHost {
 
 export function onHostChange(fn: () => void) {
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  return () => { listeners.delete(fn); };
 }

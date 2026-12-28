@@ -55,7 +55,7 @@ export class SelectionBus {
   subscribe(fn: (s: Selection) => void) {
     this.listeners.add(fn);
     fn(this.current);
-    return () => this.listeners.delete(fn);
+    return () => { this.listeners.delete(fn); };
   }
 }
 

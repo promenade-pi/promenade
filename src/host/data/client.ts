@@ -92,11 +92,11 @@ export class DataClient {
 
   onProgress(fn: (p: ImportProgress) => void) {
     this.progressListeners.add(fn);
-    return () => this.progressListeners.delete(fn);
+    return () => { this.progressListeners.delete(fn); };
   }
   onLog(fn: (s: string) => void) {
     this.logListeners.add(fn);
-    return () => this.logListeners.delete(fn);
+    return () => { this.logListeners.delete(fn); };
   }
 
   private bootPromise: Promise<any> | null = null;

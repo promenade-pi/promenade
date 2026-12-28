@@ -51,7 +51,7 @@ export class BrowserPyodideKernel implements NotebookKernel {
   getStatus() { return this.status; }
   onStatusChange(fn: (s: KernelStatus) => void) {
     this.statusListeners.add(fn);
-    return () => this.statusListeners.delete(fn);
+    return () => { this.statusListeners.delete(fn); };
   }
   private setStatus(s: KernelStatus) {
     this.status = s;

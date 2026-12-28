@@ -9,7 +9,7 @@
  * left to each plugin author to rediscover.
  */
 
-import type { Artifact, ArtifactId, ArtifactTypeId, ExecutionTimingPhase } from '../artifact/types';
+import type { ActionId, Artifact, ArtifactId, ArtifactTypeId, ExecutionTimingPhase } from '../artifact/types';
 import type { LogicalColumn } from '../relational/types';
 
 /** JSON Schema subset the host renders native controls from. */

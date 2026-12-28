@@ -549,12 +549,12 @@ export function App() {
       }).catch(() => {});
       // Colors are assigned once, centrally, from the artifacts that already
       // exist, so a reopened log keeps the palette it had.
-      for (const a of Object.values(r.catalog.artifacts)) {
+      for (const a of Object.values(r.catalog.artifacts) as Artifact[]) {
         seedColors(a);
         // Views read results from the store, not from the catalog, so a
         // reloaded artifact has to be put back where they look for it.
         if (a.storage.kind === 'inline' && a.storage.value != null) {
-          resultStore.set(a.id, a.storage.value);
+          resultStore.set(a.id, a.storage.value as any);
         }
       }
 

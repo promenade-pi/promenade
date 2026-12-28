@@ -13,14 +13,32 @@ const QUOTE = 34, OPEN_BRACKET = 91, BACKSLASH = 92, CLOSE_BRACKET = 93, OPEN_BR
  * disturb the depth count.
  */
 export class JsonRootStreamer {
+  // `declare`: types only, so the constructor alone decides how the object is
+  // laid out in this hot loop.
+  declare arrays: Set<string>;
+  declare onElement: (arrayKey: string, element: any) => void | Promise<void>;
+  declare buf: string;
+  declare base: number;
+  declare i: number;
+  declare depth: number;
+  declare inString: boolean;
+  declare escape: boolean;
+  declare pendingKey: string | null;
+  declare stringStart: number;
+  declare currentArray: string | null;
+  declare elementStart: number;
+  declare pending: Promise<void>[];
+
   /**
    * @param onElement (arrayKey, elementObject) => void|Promise
    * @param arrays    Set of root-level array keys to stream
    */
-  constructor({ arrays, onElement, onScalarKey }) {
+  constructor({ arrays, onElement }: {
+    arrays: Iterable<string>;
+    onElement: (arrayKey: string, element: any) => void | Promise<void>;
+  }) {
     this.arrays = new Set(arrays);
     this.onElement = onElement;
-    this.onScalarKey = onScalarKey;
 
     this.buf = '';
     this.base = 0; // absolute offset of buf[0]
@@ -37,7 +55,7 @@ export class JsonRootStreamer {
     this.pending = [];
   }
 
-  write(chunk) {
+  write(chunk: string) {
     this.buf += chunk;
     this._scan();
     this._compact();

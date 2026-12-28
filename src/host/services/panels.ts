@@ -20,7 +20,7 @@ class PanelFocus {
 
   subscribe(fn: (panelId: string) => void) {
     this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
+    return () => { this.listeners.delete(fn); };
   }
 }
 
@@ -41,7 +41,7 @@ class PanelFullscreen {
 
   subscribe(fn: (panelId: string) => void) {
     this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
+    return () => { this.listeners.delete(fn); };
   }
 }
 

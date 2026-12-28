@@ -73,18 +73,26 @@ function parseAttrs(src, from, end) {
   return attrs;
 }
 
+interface XmlHandlers {
+  onOpen?(name: string, attrs: Record<string, string>, selfClosing: boolean): void;
+  onClose?(name: string): void;
+  onText?(text: string): void;
+}
+
 export class XmlScanner {
-  /**
- * @param handlers {onOpen(name, attrs, selfClosing), onClose(name), onText(text)}
-   */
-  constructor(handlers) {
+  // `declare`: types only, so the constructor alone decides the object layout.
+  declare h: XmlHandlers;
+  declare buf: string;
+  declare pos: number;
+
+  constructor(handlers: XmlHandlers) {
     this.h = handlers;
     this.buf = '';
     this.pos = 0;
   }
 
   /** Feed a decoded string chunk; processes everything complete within it. */
-  write(chunk) {
+  write(chunk: string) {
     this.buf = this.pos > 0 ? this.buf.slice(this.pos) + chunk : this.buf + chunk;
     this.pos = 0;
     this._run();
