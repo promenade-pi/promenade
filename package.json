@@ -29,7 +29,7 @@
     "elkjs": "^0.12.0",
     "fflate": "^0.8.3",
     "hyparquet": "^1.28.1",
-    "hyparquet-writer": "^0.16.5",
+    "hyparquet-writer": "^0.18.12",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
