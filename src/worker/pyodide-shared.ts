@@ -16,7 +16,26 @@
  * `PN_CONVERTERS_PY`.
  */
 
-export const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.3/full/';
+export const PYODIDE_VERSION = '314.0.8';
+export const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+
+/**
+ * Exact versions for PyPI packages whose release changes analysis results.
+ *
+ * Unpinned, micropip installs whatever is newest on the day, so the same
+ * action on the same log could give a different model a week later. pm4py
+ * releases every week or two. Bump this deliberately: run the pm4py plugins
+ * (inductive-py, ocpn-pm4py, ocdfg-pm4py, totem) and a notebook on the new
+ * version, and compare against the old one first.
+ */
+const PINNED_VERSIONS: Record<string, string> = {
+  pm4py: '2.7.23.18',
+};
+
+/** The micropip requirement for `name`, pinned if Promenade pins it. */
+export function pypiRequirement(name: string): string {
+  return Object.hasOwn(PINNED_VERSIONS, name) ? `${name}==${PINNED_VERSIONS[name]}` : name;
+}
 
 /** Packages Pyodide ships built in; anything else installs from PyPI. */
 export const BUILTIN_PACKAGES = [
@@ -66,7 +85,7 @@ export async function installMissingDeps(
 
   if (fromPyodide.length) await pyodide.loadPackage(fromPyodide);
   for (const d of fromPypi) {
-    await micropip.install.callKwargs(d, { deps: false });
+    await micropip.install.callKwargs(pypiRequirement(d), { deps: false });
   }
   for (const d of missing) installed.add(d);
 }

@@ -348,6 +348,7 @@ async function persistTableResult(
   manifest: PluginManifest, action: ManifestAction, payload: any,
   schema: NonNullable<ReturnType<typeof tableSchemaOf>>,
   inputs: Record<string, ArtifactId[]>, ctx: ActionContext,
+  runtimeVersion = `${manifest.id} ${manifest.version}`,
 ): Promise<ActionOutcome> {
   const relations = payload?.table;
   if (!relations || typeof relations !== 'object') {
@@ -364,7 +365,7 @@ async function persistTableResult(
     inputs,
     meta: { ...(payload.stats ?? {}) },
   });
-  return { persisted: artifact, runtimeVersion: `${manifest.id} ${manifest.version}` };
+  return { persisted: artifact, runtimeVersion };
 }
 
 export function pyodideActionRuntime(manifest: PluginManifest, action: ManifestAction) {
@@ -449,7 +450,7 @@ export function pyodideActionRuntime(manifest: PluginManifest, action: ManifestA
       // — instead of a blob no query, view or notebook can read as a table.
       const tableSchema = tableSchemaOf(manifest, action.outputs?.[0]?.type);
       if (tableSchema) {
-        return persistTableResult(manifest, action, payload, tableSchema, inputs, ctx);
+        return persistTableResult(manifest, action, payload, tableSchema, inputs, ctx, out.runtimeVersion);
       }
 
       return {
@@ -458,7 +459,7 @@ export function pyodideActionRuntime(manifest: PluginManifest, action: ManifestA
           activities: Array.isArray(payload.activities) ? payload.activities : [],
           stats: { ...(payload.stats ?? {}), ...out.timing },
         },
-        runtimeVersion: 'pyodide',
+        runtimeVersion: out.runtimeVersion,
         benchmark: {
           cacheState: out.timing.coldRuntime || (out.timing.installed?.length ?? 0) > 0
             ? 'cold'

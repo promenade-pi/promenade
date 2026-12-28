@@ -1,3 +1,5 @@
+const QUOTE = 34, OPEN_BRACKET = 91, BACKSLASH = 92, CLOSE_BRACKET = 93, OPEN_BRACE = 123, CLOSE_BRACE = 125;
+
 /**
  * Streaming reader for the OCEL 2.0 JSON shape.
  *
@@ -61,14 +63,21 @@ export class JsonRootStreamer {
     const end = this.base + buf.length;
 
     while (this.i < end) {
-      const c = buf[this.i - this.base];
+      const c = buf.charCodeAt(this.i - this.base);
 
       if (this.inString) {
         if (this.escape) {
           this.escape = false;
-        } else if (c === '\\') {
+        } else if (c === BACKSLASH) {
           this.escape = true;
-        } else if (c === '"') {
+        } else if (c !== QUOTE) {
+          // Most of a log is string contents: run to the next character that
+          // can end or escape the string.
+          let k = this.i - this.base + 1;
+          for (let d; k < buf.length && (d = buf.charCodeAt(k)) !== QUOTE && d !== BACKSLASH;) k++;
+          this.i = this.base + k;
+          continue;
+        } else {
           this.inString = false;
           if (this.depth === 1 && this.currentArray === null) {
             // Candidate root-level key; confirmed when ':' follows.
@@ -81,18 +90,18 @@ export class JsonRootStreamer {
       }
 
       switch (c) {
-        case '"':
+        case QUOTE:
           this.inString = true;
           this.stringStart = this.i;
           break;
 
-        case '{':
-        case '[':
+        case OPEN_BRACE:
+        case OPEN_BRACKET:
           this.depth++;
           if (this.currentArray !== null && this.depth === 3 && this.elementStart < 0) {
             this.elementStart = this.i;
           } else if (
-            c === '[' &&
+            c === OPEN_BRACKET &&
             this.depth === 2 &&
             this.currentArray === null &&
             this.pendingKey !== null &&
@@ -102,8 +111,8 @@ export class JsonRootStreamer {
           }
           break;
 
-        case '}':
-        case ']':
+        case CLOSE_BRACE:
+        case CLOSE_BRACKET:
           if (this.currentArray !== null && this.depth === 3 && this.elementStart >= 0) {
             const text = buf.slice(this.elementStart - this.base, this.i + 1 - this.base);
             this.elementStart = -1;
@@ -114,7 +123,7 @@ export class JsonRootStreamer {
             continue;
           }
           this.depth--;
-          if (this.depth === 1 && this.currentArray !== null && c === ']') {
+          if (this.depth === 1 && this.currentArray !== null && c === CLOSE_BRACKET) {
             this.currentArray = null;
             this.pendingKey = null;
           }

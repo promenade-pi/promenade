@@ -12,9 +12,9 @@
  *
  * Only content-addressed URLs are cached forever:
  *  - jsdelivr's pyodide assets are already version-pinned in the path
- *    (.../pyodide/v314.0.3/...), so the same URL always means the same bytes.
+ *    (.../pyodide/v<version>/...), so the same URL always means the same bytes.
  *  - PyPI wheel files are served from an immutable per-release path
- *    (.../packages/.../pm4py-2.7.23.4-py3-none-any.whl).
+ *    (.../packages/.../pm4py-<version>-py3-none-any.whl).
  * The PyPI *resolution* endpoint (pypi.org/pypi/<pkg>/json) is deliberately
  * left uncached — it answers "what's the latest version", which does change,
  * and it is small next to the wheels it points at.

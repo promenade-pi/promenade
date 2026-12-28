@@ -11,6 +11,8 @@
  * expansion. XES needs neither.
  */
 
+const DQUOTE = 34, SQUOTE = 39, SLASH = 47, EQ = 61, GT = 62;
+
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 export function decodeEntities(s) {
@@ -27,32 +29,45 @@ export function decodeEntities(s) {
   });
 }
 
-/** Parses `a="1" b='2'` into a plain object. */
-function parseAttrs(src, from) {
+/** Same characters as `\s`, without running a regex per character. */
+function isSpace(c) {
+  if (c <= 32) return c === 32 || (c >= 9 && c <= 13);
+  return c >= 160 && /\s/.test(String.fromCharCode(c));
+}
+
+/**
+ * Parses `a="1" b='2'` between `from` and `end` into a plain object.
+ *
+ * Works on char codes in place, and jumps to the closing quote with
+ * `indexOf`: this runs for every attribute of every event, so it dominates
+ * the import time of a large XES file.
+ */
+function parseAttrs(src, from, end) {
   const attrs = {};
   let i = from;
-  const n = src.length;
-  while (i < n) {
-    while (i < n && /\s/.test(src[i])) i++;
-    if (i >= n || src[i] === '/' || src[i] === '>') break;
-    let ns = i;
-    while (i < n && !/[\s=/>]/.test(src[i])) i++;
-    const name = src.slice(ns, i);
-    while (i < n && /\s/.test(src[i])) i++;
-    if (src[i] !== '=') { attrs[name] = ''; continue; }
+  let c;
+  while (i < end) {
+    while (i < end && isSpace(src.charCodeAt(i))) i++;
+    if (i >= end) break;
+    c = src.charCodeAt(i);
+    if (c === SLASH || c === GT) break;
+    const nameStart = i;
+    while (i < end && (c = src.charCodeAt(i)) !== EQ && c !== SLASH && c !== GT && !isSpace(c)) i++;
+    const name = src.slice(nameStart, i);
+    while (i < end && isSpace(src.charCodeAt(i))) i++;
+    if (i >= end || src.charCodeAt(i) !== EQ) { attrs[name] = ''; continue; }
     i++;
-    while (i < n && /\s/.test(src[i])) i++;
-    const q = src[i];
-    if (q === '"' || q === "'") {
-      i++;
-      const vs = i;
-      while (i < n && src[i] !== q) i++;
-      attrs[name] = decodeEntities(src.slice(vs, i));
-      i++;
+    while (i < end && isSpace(src.charCodeAt(i))) i++;
+    const valueStart = i;
+    c = i < end ? src.charCodeAt(i) : 0;
+    if (c === DQUOTE || c === SQUOTE) {
+      let close = src.indexOf(c === DQUOTE ? '"' : "'", i + 1);
+      if (close === -1 || close > end) close = end;
+      attrs[name] = decodeEntities(src.slice(valueStart + 1, close));
+      i = close + 1;
     } else {
-      const vs = i;
-      while (i < n && !/[\s>]/.test(src[i])) i++;
-      attrs[name] = decodeEntities(src.slice(vs, i));
+      while (i < end && (c = src.charCodeAt(i)) !== GT && !isSpace(c)) i++;
+      attrs[name] = decodeEntities(src.slice(valueStart, i));
     }
   }
   return attrs;
@@ -149,12 +164,9 @@ export class XmlScanner {
         this.h.onClose?.(name);
       } else {
         let ne = lt + 1;
-        while (ne < gt && !/[\s/>]/.test(buf[ne])) ne++;
+        for (let c; ne < gt && (c = buf.charCodeAt(ne)) !== SLASH && !isSpace(c);) ne++;
         const name = buf.slice(lt + 1, ne);
-        const attrs =
-          ne < (selfClosing ? gt - 1 : gt)
-            ? parseAttrs(buf.slice(0, selfClosing ? gt - 1 : gt), ne)
-            : {};
+        const attrs = parseAttrs(buf, ne, selfClosing ? gt - 1 : gt);
         this.h.onOpen?.(name, attrs, selfClosing);
         if (selfClosing) this.h.onClose?.(name);
       }

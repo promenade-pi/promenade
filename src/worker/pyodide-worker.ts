@@ -6,8 +6,8 @@
  * writes Python, and answering that with "install the Rust toolchain" excludes
  * exactly the audience this is for.
  *
- * Verified before building: pm4py 2.7.23.4 imports and runs under Pyodide
- * 314.0.3, including the inductive miner and alignments. cvxopt is a declared
+ * pm4py imports and runs under Pyodide, including the inductive miner and
+ * alignments (versions are pinned in `pyodide-shared.ts`). cvxopt is a declared
  * but not actual dependency — which is why dependencies are installed from an
  * explicit list with deps=False rather than by resolving package metadata.
  *
@@ -238,6 +238,31 @@ if "pm_plugin" not in sys.modules:
   };
 }
 
+/**
+ * The versions a result depended on, for provenance: Pyodide, Python, and the
+ * computational packages among the plugin's own `deps`. Restricted to `deps`
+ * because this interpreter is shared, so another plugin's packages may also be
+ * loaded.
+ */
+async function describeRuntime(py: any, deps: string[]): Promise<string> {
+  const packages = deps.filter((d) => RESULT_PACKAGES.has(d));
+  const versions = await py.runPythonAsync(`
+import json, sys
+import importlib.metadata as _im
+def _versions(names):
+    out = ["Python " + sys.version.split()[0]]
+    for n in names:
+        try:
+            out.append(n + " " + _im.version(n))
+        except _im.PackageNotFoundError:
+            pass
+    return " · ".join(out)
+_versions(json.loads(${JSON.stringify(JSON.stringify(packages))}))
+`);
+  return `${py.version} · ${versions}`;
+}
+const RESULT_PACKAGES = new Set(['pm4py', 'pandas', 'numpy', 'scipy', 'networkx']);
+
 /** Cached prepared state for the two-stage contract. */
 let prepared: { key: string } | null = null;
 /**
@@ -336,9 +361,11 @@ if inspect.isawaitable(_out):
 json.dumps(_out)
 `);
     const finalizeMs = performance.now() - t1;
+    const runtimeVersion = await describeRuntime(py, deps ?? []);
 
     return {
       result: JSON.parse(String(out)),
+      runtimeVersion,
       timing: { prepareMs, finalizeMs, reused, sourceMs, sourceReloaded, ...setupTiming },
     };
   },
